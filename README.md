@@ -1,6 +1,4 @@
 
----
-
 # 🧠 Mental Health Prediction using ML & Explainable AI
 
 This project provides an early mental health assessment tool by combining **machine learning**, **facial expression analysis**, and **explainable AI** to predict potential mental health disorders and offer actionable insights to users.
