@@ -94,12 +94,6 @@ streamlit run app.py
 
 ---
 
-## 📸 Screenshots
-
-(Add UI screenshots and visualizations here)
-
----
-
 ## 📚 References
 
 - SHAP: https://github.com/slundberg/shap  
