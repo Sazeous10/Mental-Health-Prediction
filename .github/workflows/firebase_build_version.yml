@@ -1,0 +1,51 @@
+name: "Firebase Versioned Build"
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+
+jobs:
+  package_and_deploy:
+    name: Package & Store Versioned Build in Firebase
+    # Runs on PRs from develop -> master, OR when merged into master
+    if: (github.event_name == 'pull_request' && github.head_ref == 'develop') || github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Package Versioned Python ML Build
+        id: build
+        run: |
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          VERSION="v1.0.${{ github.run_number }}-${SHORT_SHA}"
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+          mkdir -p dist
+          zip -r "dist/build-${VERSION}.zip" . \
+            -x "*.git*" ".github/*" "dist/*" "codeql-db/*" "**/__pycache__/*" "**/.venv/*" "venv/*"
+
+          cat <<EOF > dist/index.html
+          <!DOCTYPE html>
+          <html>
+            <body>
+              <h2>Build Version: ${VERSION}</h2>
+              <p>Commit: ${SHORT_SHA}</p>
+              <a href="build-${VERSION}.zip" download>Download build-${VERSION}.zip</a>
+            </body>
+          </html>
+          EOF
+
+      - name: Deploy Versioned Build to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: "mental-health-prediction-eac6d"
+          # PRs from develop -> master get a versioned preview channel; merges to master update 'live' release history
+          channelId: ${{ github.event_name == 'push' && 'live' || format('pr-{0}-v{1}', github.event.pull_request.number, github.run_number) }}

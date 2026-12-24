@@ -1,2 +1,3 @@
 codeql-db/
 *.sarif
+firebase_token.json
